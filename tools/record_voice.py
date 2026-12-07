@@ -35,6 +35,10 @@ async def main():
         p = f'public/voice/{k}.mp3'
         if not os.path.exists(p): jobs.append(one(t, p, sem))
     await asyncio.gather(*jobs)
+    # (the driver's clips, recorded by tools/record_driver.py, stay in the index)
+    if os.path.exists('tools/driver_lines.txt'):
+        for l in open('tools/driver_lines.txt'):
+            if l.strip(): idx[key(l.strip())] = 1
     idx = {k: 1 for k in idx if os.path.exists(f'public/voice/{k}.mp3')}
     json.dump(sorted(idx), open('public/voice/index.json', 'w'))
     print(len(idx), 'clips')

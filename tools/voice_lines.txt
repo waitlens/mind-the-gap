@@ -144,3 +144,27 @@ This is Golders Green. This is a Northern line train to Golders Green. The next 
 This is Golders Green. This is a Northern line train to Morden via Bank. The next station is Hampstead. The doors will not open at this station.
 This is Golders Green. This is a Northern line train to Kennington via Charing Cross. The next station is Hampstead. The doors will not open at this station.
 This is Golders Green. This is a Northern line train to Battersea Power Station via Charing Cross. The next station is Hampstead. The doors will not open at this station.
+The train now approaching platform 1 is for Edgware.
+The train now approaching platform 1 is for High Barnet.
+The train now approaching platform 1 is for Mill Hill East.
+The train now approaching platform 2 is for Battersea Power Station.
+The train now approaching platform 2 is for Kennington.
+The train now approaching platform 2 is for Morden.
+The train now approaching platform 1 is for Golders Green.
+The train now approaching platform 2 is for Morden via Bank.
+The train now approaching platform 2 is for Kennington via Charing Cross.
+The train now approaching platform 2 is for Battersea Power Station via Charing Cross.
+This is Lambeth North. This train terminates here. All change, please.
+This is Regent's Park. This train terminates here. All change, please.
+This is Russell Square. This train terminates here. All change, please.
+This is Covent Garden. This train terminates here. All change, please.
+This is Holborn. Change here for the Piccadilly line. This train terminates here. All change, please.
+This is Chancery Lane. This train terminates here. All change, please.
+This is Lancaster Gate. This train terminates here. All change, please.
+This is Pimlico. This train terminates here. All change, please.
+This is Swiss Cottage. This train terminates here. All change, please.
+This is Mornington Crescent. This train terminates here. All change, please.
+This is Camden Town. This train terminates here. All change, please.
+This is Chalk Farm. This train terminates here. All change, please.
+This is Belsize Park. This train terminates here. All change, please.
+This is Hampstead. This train terminates here. All change, please.

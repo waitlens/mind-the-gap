@@ -4,6 +4,11 @@ import { AMBIENT, AMBIENT_ODD, AMBIENT_STRANGE, SECURITY, SECURITY_ODD, WELCOME,
 import { nextStation, destinations, trainCall, trainCallWrong } from '../src/game/route.js';
 import { WALK, SURFACE } from '../src/game/line.js';
 
+import { RIDE_STATIONS, DRIVER_LINES, MIND_THE_GAP, boardingCall, arrivalCall } from '../src/game/ride_data.js';
+
+// node tools/voice_lines.mjs --driver > tools/driver_lines.txt  (the driver's lines, a man's voice: tools/record_driver.py)
+if (process.argv.includes('--driver')) { for (const l of DRIVER_LINES) console.log(l); process.exit(0); }
+
 const out = new Set();
 const stations = [...WALK, SURFACE];
 for (const pool of [AMBIENT, AMBIENT_ODD, AMBIENT_STRANGE]) {
@@ -47,4 +52,11 @@ for (const st of stations) for (const dir of ['north', 'south']) {
     out.add(trainCall(st, dir, dest, via));
   }
 }
+// the train you can board (src/game/ride_data.js, src/game/trains.js)
+out.add(MIND_THE_GAP);
+for (const st of WALK) for (const dir of ['north', 'south']) {
+  for (const [dest, via] of destinations(st, dir)) out.add(boardingCall(dir === 'north' ? 1 : 2, dest, via));
+}
+for (const s of RIDE_STATIONS) out.add(arrivalCall(s.name));
+for (const st of WALK) out.add(arrivalCall(st));
 for (const l of out) console.log(l);

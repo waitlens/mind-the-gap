@@ -1,0 +1,6 @@
+Ladies and gentlemen, we're currently being held here due to an obstruction on the line. We should be moving shortly. I apologise for the delay.
+Ladies and gentlemen, we're being held at a red signal. We should be on the move again shortly. Thank you for your patience.
+Ladies and gentlemen, we're being held here due to a signal failure. I'll keep you informed as soon as I have more information.
+Ladies and gentlemen, we're being held here because of a train in front of us. We should be moving shortly.
+Ladies and gentlemen, we're being held here because of a person taken ill on a train in front. We'll be on the move as soon as possible. I apologise for the delay to your journey.
+Ladies and gentlemen, we're being held here because the station ahead isn't ready for us yet. It won't be long now. Thank you for your patience.

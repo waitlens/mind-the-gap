@@ -84,7 +84,8 @@ export class Voice {
         s.buffer = buf;
         // the "not staff" voice is the same woman, a little slower and lower
         s.playbackRate.value = opts.odd ? 0.88 : 1.0;
-        const g = this.ctx.createGain(); g.gain.value = 0.8;
+        // (opts.gain: the driver's clips are band-passed and need a little more level)
+        const g = this.ctx.createGain(); g.gain.value = 0.8 * (opts.gain || 1);
         s.connect(g); g.connect(this.dest);
         s.start();
         this.src = s;
