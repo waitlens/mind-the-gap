@@ -45,6 +45,12 @@ export const RIDE_SFX = {
     burst(e, { dur: 0.03, gain: 0.035, type: 'bandpass', freq: f, q: 9, rev: 0.5, dry: 0.7 });
     if (o.creak) tone(e, { freq: 190, to: 150, dur: 0.5, gain: 0.012, type: 'sawtooth', attack: 0.15, rev: 0.6, dry: 0.5 });
   },
+  // wheels over a rail joint, heard from inside: two dull knocks
+  rideClack(e, o) {
+    const k = 0.5 + 0.5 * (o.v || 1);
+    burst(e, { dur: 0.05, gain: 0.11 * k, type: 'lowpass', freq: 260, rev: 0.25 });
+    burst(e, { dur: 0.045, gain: 0.08 * k, type: 'lowpass', freq: 230, at: 0.09 / k, rev: 0.25 });
+  },
   // the compressor under the floor cutting in
   rideCompressor(e) {
     for (let i = 0; i < 16; i++) tone(e, { freq: 58, dur: 0.1, gain: 0.05, at: i * 0.125, type: 'triangle', attack: 0.01, rev: 0.3 });

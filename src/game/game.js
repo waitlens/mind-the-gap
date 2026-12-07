@@ -153,6 +153,7 @@ export class Game {
     const walk = p.update(dt, inp, this.world);
     this.world.pump();
     this.trains.update(dt);
+    this.ride.update(dt);
     this.lifts.update(dt);
     this.director.update(dt, walk);
     this.animate(dt);

@@ -90,6 +90,8 @@ export class Trains {
 
   update(dt) {
     const g = this.game, now = g.state.time, cur = g.world.current, ev = g.director.events;
+    // (while you ride, the train is the one you are in: game/ride_car.js)
+    if (g.ride.riding) { g.state.train = 'riding'; g.player.windX = g.player.windZ = 0; return; }
     const onPlatform = !!(cur && (cur.def.type === 'platform' || cur.def.type === 'ghost') && cur.built);
     if (onPlatform && cur.id !== this.seenId) {       // just arrived on a platform: a train is never far off
       this.seenId = cur.id;
@@ -219,6 +221,9 @@ export class Trains {
     this.s = node.p.L - 1.3; this.level = this.target = 0.22; this.mesh.visible = true;
     return this.service;
   }
+
+  // The train leaves with the player in it: nothing is left at the platform.
+  leaveWith() { this._done(); this.game.state.train = 'riding'; }
 
   // Local z of the open doorways of the train at `node` (tests, debug.board()).
   doorZs() { return this.edge ? this.edge.zs.slice() : []; }

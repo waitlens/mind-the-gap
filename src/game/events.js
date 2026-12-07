@@ -84,6 +84,9 @@ export class Events {
     const train = this.game.trains ? this.game.trains.level : 0;
     if (train > 0.02) target *= 1 - 0.22 * train * (0.5 + 0.5 * noise1(t * 14, 4));   // lights shiver as a train passes
     if (this.blackout > 0) target = 0.02;
+    // aboard the train the car's own lights are all there is (game/ride_car.js)
+    const ride = this.game.ride;
+    if (ride && ride.riding) { this.pow = this.blackout > 0 ? 0.02 : ride.lights; return this.pow; }
     this.pow = damp(this.pow, target, 20, dt || 0.016);
     return this.pow;
   }

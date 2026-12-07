@@ -8,13 +8,15 @@ import { PF } from '../world/platform_shell.js';
 import { toLocal } from '../world/collide.js';
 import { pickRide } from './ride_data.js';
 import { rideParams } from './ride_params.js';
+import { RideCar } from './ride_car.js';
 
 export const RIDE_HINT = { doors: 'The doors are open. Step aboard?', closing: 'The doors are closing.' };
 
 export class Ride {
-  constructor(game) { this.game = game; this.force = {}; this.reset(); }
+  constructor(game) { this.game = game; this.force = {}; this.car = new RideCar(game, this); this.reset(); }
 
   reset() {
+    this.car.reset();
     this.phase = ''; this.rides = 0; this.lastTo = null; this.plan = null;
     this.forceService = rideParams().board;       // (?train=board: the next train is in service; tests set it too)
     Object.assign(this.game.state, { ride: '', rides: 0, rideTo: '', rideHold: '', rideOutcome: '', wrongTrains: 0 });
@@ -65,12 +67,27 @@ export class Ride {
     return true;
   }
 
-  // (until the ride itself is built: the doors shut and you are put back on the platform)
+  // The doors shut behind you and the train leaves with you in it.
   begin(trains, node) {
-    const p = this.game.player, [, lz] = toLocal(node, p.pos.x, p.pos.z), lx = node.p.side * (PF.edge - 0.6);
-    const c = Math.cos(node.yaw), s = Math.sin(node.yaw);
-    p.pos.x = node.pos.x + lx * c + lz * s; p.pos.z = node.pos.z - lx * s + lz * c;
-    trains.t = Math.max(trains.t, 13.4); trains.spoke = 2;
+    const plan = this.plan || this.planFor();
+    trains.leaveWith();
+    this.car.enter(plan, node);
+  }
+
+  update(dt) { this.car.update(dt); }
+  // how bright the car's lights are (game/events.js asks while you ride)
+  get lights() { return this.car.lights; }
+  jump(phase) { if (this.riding) this.car.jump(phase); }
+
+  // (until the arrival is built: you are put back where you boarded)
+  arrive() {
+    const g = this.game, from = this.car.from, p = g.player;
+    this.car.leave();
     this.set('');
+    if (from && g.world.nodes.has(from.id) && from.built) {
+      const lx = from.p.side * 0.2, lz = from.p.L / 2, c = Math.cos(from.yaw), s = Math.sin(from.yaw);
+      g.world.current = from; g.world.refresh(true);
+      p.spawn(from.pos.x + lx * c + lz * s, from.pos.y, from.pos.z - lx * s + lz * c, from.yaw); p.loc = null;
+    }
   }
 }

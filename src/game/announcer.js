@@ -69,7 +69,7 @@ export class Announcer {
       c.t += dt;
       if (!c.spoken && c.t >= c.chimeDur) {
         c.spoken = true;
-        g.audio.speak(c.text, { odd: !!c.a.odd });
+        g.audio.speak(c.text, { odd: !!c.a.odd, gain: c.a.gain });
       }
       if (c.t >= c.dur) this.cur = null;
       return;
