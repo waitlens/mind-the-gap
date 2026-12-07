@@ -5,6 +5,8 @@ import { CFG } from '../config.js';
 import { preview } from './debug_tex.js';
 import { setGates } from './gates.js';
 import { liftDebug } from './lifts.js';
+import { doorOffsets } from './ride_doors.js';
+import { PF } from '../world/platform_shell.js';
 import { SP as SP_GEOM, phi as spPhi, lineY as spLineY } from '../world/spiral_geom.js';
 
 // Set pieces reachable with debug.scene(name).
@@ -36,6 +38,21 @@ const SCENES = {
     after(d, game, o) {
       if (o.dir && d.lift().dir !== o.dir) for (let seed = 8; seed < 40; seed++) { game.reset(seed, this.plan, o.wrong ?? 0, 1); d.advance(2); d.at(0, 0.12); if (d.lift().dir === o.dir) break; }
       if (o.state || o.odd !== undefined) d.lift(o.state, o);
+    },
+  },
+  // the train you can board: a platform with a train in service at it, you facing a doorway.
+  // opts.state = 'doors' (default) | 'aboard' | 'moving' | 'stop' | 'announce' | 'resume' | 'arrive';
+  // opts.outcome = 'wrong' | 'right', opts.to = station or line, opts.hold = which announcement
+  ride: {
+    plan: ['platform', 'corridor', 'platform', 'corridor', 'junction'], advance: 2, at: [0, 3],
+    after(d, game, o) {
+      const n = game.world.current, side = n.p.side;
+      game.ride.force = { ride: o.outcome, to: o.to, hold: o.hold };
+      game.trains.jump(n);
+      const zs = doorOffsets(-side).map((q) => n.p.L - 1.3 - q).filter((z) => z > 1.2 && z < n.p.L - 1.2);
+      d.at(side * (o.x ?? 0.2), zs[o.door ?? 1] + (o.dz ?? 0));
+      d.face(n.yaw - side * Math.PI / 2 + (o.turn ?? 0), o.pitch ?? 0);
+      if (o.state && o.state !== 'doors') d.ride(o.state);
     },
   },
   // opts.car = 0 | 1 | 2 stands you inside that car (opts.z: metres from its rear end)
@@ -134,6 +151,19 @@ export function installDebug(api, game) {
     },
     // The lift you are in or nearest to: report it, or put it in a state (see game/lifts.js).
     lift(cmd, opts) { return liftDebug(game, cmd, opts); },
+    // Step aboard the train whose doors are open (false if there is none). Works at once
+    // after scene('ride'): the doors are opened first.
+    board() {
+      const tr = game.trains, n = tr.node;
+      if (!n || !tr.service || tr.phase !== 'dwell' || tr.spoke >= 2) return false;
+      if (!tr.edge) { tr.t = 2; tr.spoke = 1; tr._serve(n, n.p.L - 1.3); }
+      if (!tr.edge) return false;
+      place(n, n.p.side * (PF.edge + 0.2), tr.edge.zs[Math.min(1, tr.edge.zs.length - 1)], 0);
+      tr.boarded(n);
+      return game.state.ride || true;
+    },
+    // Jump to a phase of the ride (see game/ride.js); no argument reports it.
+    ride(phase) { if (phase && game.ride.jump) game.ride.jump(phase); return { ride: game.state.ride, rides: game.state.rides, to: game.state.rideTo, hold: game.state.rideHold, outcome: game.state.rideOutcome }; },
     dirOf() { const n = world.current; return n.p.dir ?? n.p.side ?? 1; },
     // Where the void shows through: every leaking view of scanVoid() with
     // what lies under its first void pixel (layer, segment, local point).

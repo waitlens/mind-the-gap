@@ -12,6 +12,7 @@ import { Story } from './story.js';
 import { Director } from './director.js';
 import { Trains } from './trains.js';
 import { Lifts } from './lifts.js';
+import { Ride } from './ride.js';
 import { AudioEngine } from '../audio/engine.js';
 import { worldTextures, makeSheetFor, updateDynamic } from './textures.js';
 import { clamp, noise1 } from '../util/rng.js';
@@ -44,6 +45,7 @@ export class Game {
       onDisposed: (node) => this.story.onDisposed(node),
     });
     this.director = new Director(this);
+    this.ride = new Ride(this);
     this.trains = new Trains(this);
     this.lifts = new Lifts(this);
     this.keyboard = setupKeyboard(this.input, canvas, {
@@ -91,6 +93,7 @@ export class Game {
     } else this.player.spawn(root.pos.x, root.pos.y, root.pos.z + 1.5, root.yaw);
     Object.assign(this.state, { won: false, time: 0, progress, wrong, junctions: 0, wrongTurns: 0, cluesRead: 0, station: root.env.station });
     this.director.reset();
+    if (this.ride) this.ride.reset();
     if (this.trains) this.trains.reset();
     if (this.lifts) this.lifts.reset();
   }

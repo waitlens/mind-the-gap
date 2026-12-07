@@ -12,6 +12,7 @@ export const TRAIN_UV = {
   side: [0, 0, 512, 160],        // one car side: u along the car, v underframe → roof edge
   front: [0, 164, 150, 92],      // cab end with headlights
   rear: [154, 164, 150, 92],     // cab end with tail lights
+  inside: [312, 208, 96, 46],     // what shows through an open doorway: the lit saloon
   roof: [310, 170, 30, 30], dark: [350, 170, 30, 30], lamp: [390, 170, 30, 30], tail: [430, 170, 30, 30],
 };
 // heights (metres above platform level) that the side strip spans
@@ -76,6 +77,22 @@ function paintEnd(x0, lights) {
   }
 }
 
+// The saloon seen through an open double doorway: cream panels, the far
+// doors with their dark windows, the centre pole, a strip of floor.
+function paintInside() {
+  const [x, y, w, h] = TRAIN_UV.inside;
+  ctx.fillStyle = '#e4d9b4'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+  ctx.fillStyle = '#fffbe8'; ctx.fillRect(x - 2, y - 2, w + 4, h * 0.12);                 // light fittings
+  ctx.fillStyle = '#d5231d'; ctx.fillRect(x + w * 0.2, y + h * 0.16, w * 0.6, h * 0.66);   // the doors opposite
+  ctx.fillStyle = '#0d0f14';
+  ctx.fillRect(x + w * 0.25, y + h * 0.22, w * 0.22, h * 0.34); ctx.fillRect(x + w * 0.53, y + h * 0.22, w * 0.22, h * 0.34);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(x + w * 0.495, y + h * 0.16, w * 0.01, h * 0.66);
+  ctx.fillStyle = '#6f7684'; ctx.fillRect(x - 2, y + h * 0.82, w + 4, h * 0.2);             // floor
+  ctx.fillStyle = '#e7c21c'; ctx.fillRect(x - 2, y + h * 0.95, w + 4, h * 0.05);            // sill
+  ctx.fillStyle = '#1b2a66'; ctx.fillRect(x + w * 0.49, y, w * 0.025, h * 0.9);             // the pole in the doorway
+  ctx.fillStyle = '#2b3a7a'; ctx.fillRect(x - 2, y + h * 0.5, w * 0.16, h * 0.32); ctx.fillRect(x + w * 0.86, y + h * 0.5, w * 0.16, h * 0.32);   // seat ends
+}
+
 function ensure() {
   if (canvas) return;
   canvas = makeCanvas(W, H);
@@ -84,6 +101,7 @@ function ensure() {
   paintSide();
   paintEnd(TRAIN_UV.front[0], '#fff4c8');
   paintEnd(TRAIN_UV.rear[0], '#ff2a1a');
+  paintInside();
   const flat = (r, c) => { ctx.fillStyle = c; ctx.fillRect(r[0] - 3, r[1] - 3, r[2] + 6, r[3] + 6); };
   flat(TRAIN_UV.roof, '#8d9296'); flat(TRAIN_UV.dark, '#131417'); flat(TRAIN_UV.lamp, '#fff6d8'); flat(TRAIN_UV.tail, '#ff2a1a');
   texture = new THREE.CanvasTexture(canvas);

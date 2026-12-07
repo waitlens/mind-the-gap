@@ -12,10 +12,15 @@ import { trainCall, trainCallWrong } from './route.js';
 import { platformNo } from './line.js';
 import { RNG, clamp, damp } from '../util/rng.js';
 import { GHOST } from './scripts.js';
+import { TrainDoors, openEdge, closeEdge, DOOR_T } from './ride_doors.js';
+import { boardingCall, STAND_CLEAR } from './ride_data.js';
+import { RIDE_HINT } from './ride.js';
 
 const T_APPROACH = 5.5, T_ARRIVE = 6.5, ACCEL = 1.0;
 const PASS_V = 15;      // m/s: through a closed station without stopping
 const MIND_THE_GAP = 'Please mind the gap between the train and the platform.';
+// a train in service: doors start to open, the warning, they shut, it leaves (seconds after it stops)
+const D_OPEN = 0.7, D_WARN = 10.2, D_CLOSE = 13.4, D_GO = D_CLOSE + DOOR_T + 1.2;
 
 export class Trains {
   constructor(game) {
@@ -23,6 +28,7 @@ export class Trains {
     const { mesh, clip } = getTrain();
     this.mesh = mesh; this.clip = clip;
     game.scene.add(mesh);
+    this.doors = new TrainDoors(mesh);
     this.reset();
   }
 
@@ -35,6 +41,7 @@ export class Trains {
     this.target = 0;
     this.seenId = 0; this.count = 0;
     this.mesh.visible = false;
+    this._shut();
     this.game.state.train = 'idle'; this.game.state.trains = 0;
   }
 
@@ -43,7 +50,16 @@ export class Trains {
   // (tests) bring the next train forward
   soon(seconds = 3) { if (this.phase === 'idle') this.nextAt = this.game.state.time + seconds + T_APPROACH; }
 
+  // doors shut, platform edge whole again, nothing to board
+  _shut() {
+    closeEdge(this.edge); this.edge = null; this.service = false; this.door = 0;
+    this.doors.set(this.doors.sx, 0); this.doors.show(false);
+    const r = this.game.ride;
+    if (r && r.phase === 'doors') r.set('');
+  }
+
   _done() {
+    this._shut();
     this.phase = 'idle'; this.node = null; this.mesh.visible = false; this.target = 0;
     this.nextAt = this.game.state.time + this.period * this.rng.range(0.8, 1.25);
   }
@@ -59,6 +75,15 @@ export class Trains {
     setBlind(tr.dest.replace('Battersea Power Station', 'Battersea'));
     g.audio.sfx('trainApproach');
     if (this.passing) { g.director.setHint(GHOST.train, 5); return; }
+    // now and then it is in service: the doors will open (game/ride.js)
+    this.service = g.ride.inService(node, this.count);
+    if (this.service) {
+      g.ride.planFor();
+      this.doors.set(-node.p.side, 0);
+      g.director.announcer.say({ text: boardingCall(platformNo(dir), tr.dest, tr.via), chime: 'rise' });
+      g.director.setHint('A warm wind pushes out of the tunnel. This one has its lights on.', 5);
+      return;
+    }
     g.director.announcer.say({ text: `The train now approaching platform ${platformNo(dir)} is not in service. Please stand well back from the platform edge.`, chime: 'rise' });
     g.director.setHint('A warm wind pushes out of the tunnel. It smells of brake dust.', 5);
   }
@@ -102,6 +127,9 @@ export class Trains {
         if (k >= 1) {
           this.phase = 'dwell'; this.t = 0; this.braked = false; this.spoke = 0;
         }
+      } else if (this.phase === 'dwell' && this.service) {
+        this.target = 0.22;
+        this._serve(node, stop);
       } else if (this.phase === 'dwell') {
         this.target = 0.22;
         // platform PA, then the train's own voice, then the doors (each step
@@ -149,6 +177,56 @@ export class Trains {
     // never draw the train in a platform that is hidden (see World.cull)
     if (this.node && this.node.built && !this.node.built.group.visible) this.mesh.visible = false;
     else if (this.node && (this.phase === 'arrive' || this.phase === 'pass' || this.phase === 'dwell' || this.phase === 'depart')) this.mesh.visible = true;
+    this.doors.show(this.service && this.mesh.visible);
     g.state.train = this.phase;
+  }
+
+  // A train in service standing at the platform: the doors open, stay open
+  // for about twelve seconds, warn, shut, and it goes — with or without you.
+  _serve(node, stop) {
+    const g = this.game, an = g.director.announcer, t = this.t, was = this.spoke;
+    if (was === 0 && t > 0.4) {
+      this.spoke = 1; g.audio.sfx('doorOpen');
+      an.say({ text: MIND_THE_GAP, chime: 'none', tag: '(platform)', urgent: true });
+    }
+    if (was === 1 && t > D_WARN) {
+      this.spoke = 2; g.audio.sfx('doorChime');
+      an.say({ text: STAND_CLEAR, chime: 'none', tag: '(from the train)', urgent: true });
+      g.director.setHint(RIDE_HINT.closing, 3.2);
+    }
+    if (was === 2 && t > D_CLOSE) {
+      this.spoke = 3; g.audio.sfx('doorClose');
+      closeEdge(this.edge); this.edge = null;
+      if (g.ride.phase === 'doors') g.ride.set('');
+    }
+    this.door = t < D_CLOSE ? clamp((t - D_OPEN) / DOOR_T, 0, 1) : 1 - clamp((t - D_CLOSE) / DOOR_T, 0, 1);
+    this.doors.set(-node.p.side, this.door * this.door * (3 - 2 * this.door));
+    if (!this.edge && this.spoke < 3 && this.door > 0.6) {
+      this.edge = openEdge(node, stop);
+      if (this.edge) { g.ride.set('doors'); g.director.setHint(RIDE_HINT.doors, 8.5); }
+    }
+    // the choice: walk through a doorway, or do not
+    if (this.edge && g.ride.watch(node, this.edge.zs)) this.boarded(node);
+    if (this.spoke === 3 && t > D_GO) { this.phase = 'depart'; this.t = 0; g.audio.sfx('trainDepart'); }
+  }
+
+  // (tests, debug.scene('ride')) a train in service standing at `node`, its doors about to open
+  jump(node) {
+    if (this.phase !== 'idle') this._done();
+    this.game.ride.forceService = true;
+    this._begin(node);
+    this.phase = 'dwell'; this.t = 0.3; this.spoke = 0; this.braked = false;
+    this.s = node.p.L - 1.3; this.level = this.target = 0.22; this.mesh.visible = true;
+    return this.service;
+  }
+
+  // Local z of the open doorways of the train at `node` (tests, debug.board()).
+  doorZs() { return this.edge ? this.edge.zs.slice() : []; }
+
+  // The player has stepped aboard.
+  boarded(node) {
+    const g = this.game;
+    if (!g.ride.board()) return;
+    g.ride.begin(this, node);
   }
 }
