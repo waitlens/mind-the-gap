@@ -97,7 +97,9 @@ export class Announcer {
       const roll = this.rng.next();
       let pool = AMBIENT, odd = false;
       if (roll < Math.min(0.8, wrong * 0.22)) { pool = wrong >= 3 && this.rng.chance(0.5) ? AMBIENT_STRANGE : AMBIENT_ODD; odd = true; }
-      const station = g.state.station || 'this station';
+      // (only the walk's own stations have recorded lines: anywhere a train has taken you is 'this station')
+      const cur = g.world.current;
+      const station = (cur && cur.env.arrival && cur.env.arrival.other ? '' : g.state.station) || 'this station';
       const text = this.rng.pick(pool).replaceAll('{station}', station).replaceAll('{next}', nextStation(station, 'north') || 'the next station');
       this.say({ text, chime: odd && this.rng.chance(0.6) ? 'fall' : 'rise', odd });
     }

@@ -24,6 +24,9 @@ import { pickThought } from '../game/thoughts.js';
 import { easelBoard, paintBoard, extraRng } from './whiteboard.js';
 import { pickPaper } from '../game/paper.js';
 import { paintPaper, layPaper } from './paper.js';
+import { arrivalInfo } from '../game/ride_data.js';
+import { drawOtherStrip } from '../tex/linestrip_other.js';
+import { LINE_COLORS } from '../game/line.js';
 
 export function fitPlatform(ctx, L, side) {
   const { b, p, sheet, rng, env } = ctx;
@@ -42,8 +45,9 @@ export function fitPlatform(ctx, L, side) {
   //     the tiled name, then the track-side wall's diagram and adverts
   const fired = tiledName(station);
   const nameW = Math.min(5.0, 1.0 + 0.2 * (fired.length + 2 * fired.split(' ').length));
-  const ghosts = wrong >= 1.5 && rng.chance(Math.min(0.8, wrong * 0.2)) ? rng.shuffle(GHOSTS).slice(0, rng.int(1, 2)) : [];
-  const stripUV = sheet.add(800, 168, (c, w, h) => drawStrip(c, w, h, { current: station, ghosts }));
+  const other = env.arrival ? arrivalInfo(env.arrival.name, dir) : null;      // a station on another line
+  const ghosts = !other && wrong >= 1.5 && rng.chance(Math.min(0.8, wrong * 0.2)) ? rng.shuffle(GHOSTS).slice(0, rng.int(1, 2)) : [];
+  const stripUV = sheet.add(800, 168, (c, w, h) => (other ? drawOtherStrip(c, w, h, other, LINE_COLORS[other.line]) : drawStrip(c, w, h, { current: station, ghosts })));
   const nameUV = sheet.add(512, Math.round(512 * 0.53 / nameW), (c, w, h) => drawTiledName(c, w, h, fired, env.theme));
   // (the Customer Information board, the whiteboard's face and room for a
   // staff notice go on the sheet straight after the diagram — biggest
@@ -120,7 +124,7 @@ export function fitPlatform(ctx, L, side) {
       benches.push(zc);
     } else if (kind === 'strip') {
       const pos = arcPanel(b, 'sheet', side, -1, zc, w, 1.0, 1.92, stripUV);
-      items.push({ ...pos, r: 6, cone: 0.92, label: 'read line map', title: 'NORTHERN LINE', text: stripText(station, ghosts) });
+      items.push({ ...pos, r: 6, cone: 0.92, label: 'read line map', title: other ? other.lineName.toUpperCase() : 'NORTHERN LINE', text: other ? other.stripText : stripText(station, ghosts) });
     } else if (kind === 'info') {
       // the first thing to read in the game: every rule of the station
       const pos = curvedPanel(b, 'sheet', side, -1, zc, w, 0.5, 2.25, infoUV, null, 0.04, 3);
@@ -157,7 +161,7 @@ export function fitPlatform(ctx, L, side) {
   const cpos = hangingSign(b, 'dyn', { x: 0, y: 0, z: L * 0.5, yaw: 0 }, 2.48, 0.5, 0.5, cl, cl, { emit: 1.05 }, X(1.2));
   items.push({ ...cpos, r: 9, cone: 0.95, label: 'look at clock', title: 'CLOCK', text: back ? 'The second hand is ticking backwards.' : 'The clock is keeping time.' });
   const wo = sheet.add(250, 56, (c, w, h) => drawWayOut(c, w, h, { dir: 'up' }));
-  const plate = sheet.add(250, 56, (c, w, h) => drawPlate(c, w, h, `${dirWord(dir)} platform ${platformNo(dir)}`, { sub: 'Northern line', bg: '#f6f6f1', fg: '#16213f' }));
+  const plate = sheet.add(250, 56, (c, w, h) => drawPlate(c, w, h, other ? other.label : `${dirWord(dir)} platform ${platformNo(dir)}`, { sub: other ? other.lineName : 'Northern line', bg: '#f6f6f1', fg: '#16213f' }));
   const wpos = hangingSign(b, 'sheet', { x: 0, y: 0, z: L - 7, yaw: 0 }, 2.42, 1.7, 0.38, wo, plate, { emit: 1.25 }, X(0));
   items.push({ ...wpos, r: 9, cone: 0.94, label: 'read sign', title: 'SIGN', text: 'Way out ↑ (black on yellow)' });
   // --- somebody's free paper, left on a bench (or slid off it onto the

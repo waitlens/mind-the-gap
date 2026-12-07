@@ -11,7 +11,8 @@ export function makeStretch(story, opts = {}) {
   const id = story.stretchCount + 1;      // per game, so a seed always gives the same station
   const rng = new RNG(hash32(story.seed, 1000 + id * 13));
   const plan = [];
-  if (opts.first) plan.push(has('platform') ? 'platform' : 'corridor');
+  // (opts.arrival: a train has just set you down — the stretch starts on its platform)
+  if (opts.first || opts.arrival) plan.push(has('platform') ? 'platform' : 'corridor');
   if (opts.fromJunction) plan.push('corridor');   // the gate passage
   if (opts.exit) {
     // the way out: Hampstead's emergency stairs, then the last few steps into daylight
@@ -26,7 +27,7 @@ export function makeStretch(story, opts = {}) {
     const n = rng.int(7, 9);
     const used = {}, c = (t) => used[t] || 0;
     let last = plan[plan.length - 1] || '', prev = '';
-    const platformAt = opts.first || !has('platform') ? -1 : rng.int(2, n - 3);
+    const platformAt = opts.first || opts.arrival || !has('platform') ? -1 : rng.int(2, n - 3);
     for (let k = 0; k < n; k++) {
       const levels = c('stairs') + c('escalator') + c('lift');
       const t = k === platformAt ? 'platform' : rng.weighted([
@@ -51,7 +52,7 @@ export function makeStretch(story, opts = {}) {
   // takes the place of an ordinary platform: about one stretch in three,
   // sooner if the walk has not met one yet. Never the platform you start on.
   if (has('trainstop') && !opts.exit) {
-    const at = plan.findIndex((t, i) => t === 'platform' && !(opts.first && i === 0));
+    const at = plan.findIndex((t, i) => t === 'platform' && !((opts.first || opts.arrival) && i === 0));
     if (at >= 0 && sp.chance(story.trainStops ? 0.22 : opts.first ? 0.25 : 0.5)) { plan[at] = 'trainstop'; story.trainStops = (story.trainStops || 0) + 1; }
   }
   // A wrong turn takes you onto the other branch out of Camden Town, through

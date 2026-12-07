@@ -154,3 +154,22 @@ export function pickRide(seed, n, opts = {}) {
   if (outcome === 'right') return { outcome, to: WALK[Math.min(top, progress + 1)], line: 'northern', hold };
   return { outcome, to: dest.name, line: dest.line, hold };
 }
+
+// Everything a platform needs to dress itself as a station on another line
+// (env.arrival, see world/platform_fit.js). dir: the platform's 'north' |
+// 'south', used here only to pick one of the line's two directions.
+// (Platform numbers: 1 for the first direction of `dirs`, 2 for the other —
+// the game's convention, not checked against each real station.)
+export function arrivalInfo(name, dir = 'north') {
+  const s = rideStation(name);
+  if (!s) return null;
+  const L = OTHER_LINES[s.line], i = L.stations.indexOf(name), k = dir === 'north' ? 0 : 1;
+  const ahead = k === 0 ? L.stations.slice(0, i + 1).reverse() : L.stations.slice(i);
+  const lineName = `${s.line[0].toUpperCase()}${s.line.slice(1)} line`;
+  return {
+    name, line: s.line, lineName, theme: s.theme, stations: L.stations, inter: L.inter, ahead,
+    label: `${L.dirs[k]} platform ${k + 1}`, terminus: ahead[ahead.length - 1],
+    text: `${lineName}. ${L.dirs[k]} platform ${k + 1}. This station: ${name}.${ahead.length > 1 ? ` Then ${ahead.slice(1).join(', ')}.` : ''}`,
+    stripText: `${lineName}. You are here: ${name}. ${L.stations.join(', ')}.`,
+  };
+}

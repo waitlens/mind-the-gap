@@ -63,6 +63,7 @@ export class Director {
       ['Tape length', `${mm}:${String(ss).padStart(2, '0')}`],
       ['Junctions taken', String(st.junctions)],
       ['Sent back down the line', `${st.wrongTurns} time${st.wrongTurns === 1 ? '' : 's'}`],
+      ...(st.rides ? [['Trains taken', `${st.rides}, ${st.wrongTrains || 0} to the wrong line`]] : []),
       ['Notices read', String(st.cluesRead)],
       ['Distance walked', `${Math.round(g.player.walked)} m`],
     ];

@@ -25,6 +25,8 @@ export const platform = {
     return {
       p: {
         L, side, start, dir,
+        // no way in at the near end: where the game starts, and where a train has set you down
+        closed: start || !!env.arrival,
         dark: !start && rng.chance(0.04 + 0.04 * (env.wrong || 0)),
         faulty: rng.chance(0.3 + 0.1 * (env.wrong || 0)) ? rng.int(0, 6) : -1,
         figure: !start && (env.wrong || 0) >= 1 && rng.chance(0.25 + 0.1 * (env.wrong || 0)),
@@ -40,12 +42,12 @@ export const platform = {
     const { b, p } = ctx;
     const { L, side } = p;
     buildShell(b, L, side, { plain: !!p.ghost });
-    buildHeadwall(b, 0, 1, side, !p.start);
+    buildHeadwall(b, 0, 1, side, !p.closed);
     buildHeadwall(b, L, -1, side, true);
     // (the joint with the passage you came by: its lamp and the sill under the
     // threshold — in the station that closed in 1924, the sill and no lamp)
     if (p.ghost) { b.addPortal(0, 0, 0, 0); sill(b, { x: 0, y: 0, z: 0, yaw: 0 }, 1.56); }
-    else if (!p.start) { b.addPortal(0, 0, 0, 0); portalLamp(b, { x: 0, y: 0, z: 0, yaw: 0 }, PASSAGE.crown); }
+    else if (!p.closed) { b.addPortal(0, 0, 0, 0); portalLamp(b, { x: 0, y: 0, z: 0, yaw: 0 }, PASSAGE.crown); }
     b.addPortal(0, 0, L, 0);
     const fit = p.ghost ? fitGhost(ctx, L, side) : fitPlatform(ctx, L, side);
 
@@ -63,7 +65,7 @@ export const platform = {
     let ze = 0;
     for (const [za, zb] of stop ? stop.gaps : []) { walls.push([X(PF.edge - 0.1), ze, X(PF.edge - 0.1), za]); ze = zb; }
     walls.push([X(PF.edge - 0.1), ze, X(PF.edge - 0.1), L]);
-    if (p.start) walls.push([X(PF.back), 0, X(PF.edge), 0]);
+    if (p.closed) walls.push([X(PF.back), 0, X(PF.edge), 0]);
     else walls.push([X(PF.back), 0, X(-pw), 0], [X(pw), 0, X(PF.edge), 0]);
     for (const w of fit.walls) walls.push(w);
     const extra = { zones: fit.zones };

@@ -7,6 +7,8 @@ import { HEAD_FONT, BODY_FONT, fitText } from './canvas.js';
 import { INTERCHANGE, LINE_COLORS, dirWord, platformNo } from '../game/line.js';
 
 const INK = '#16213f', BOX = '#1c3f94', PANEL = '#f6f6f1';
+// (set per drawing: another line's diagram has its own interchanges and colour — see drawLineDiagram)
+let INTER = INTERCHANGE, LINE = '#000';
 
 // rows a list of sections needs (a split needs a row of elbows before it,
 // and one after it when the branches rejoin)
@@ -17,7 +19,7 @@ function countRows(sections) {
 }
 
 function interchangeMarks(ctx, name, x, y, side, u, lo, hi) {
-  const lines = INTERCHANGE[name];
+  const lines = INTER[name];
   if (!lines) return;
   let px = x;
   for (const l of lines.slice(0, 5)) {
@@ -39,8 +41,8 @@ function interchangeMarks(ctx, name, x, y, side, u, lo, hi) {
 // One station: tick or circle on the line at (x, y) and its label on `side`.
 function station(ctx, name, x, y, side, u, o = {}) {
   const lw = Math.max(2, u * 0.42);
-  const inter = !!INTERCHANGE[name] || o.circle;
-  ctx.strokeStyle = '#000'; ctx.fillStyle = '#000'; ctx.lineWidth = lw;
+  const inter = !!INTER[name] || o.circle;
+  ctx.strokeStyle = LINE; ctx.fillStyle = LINE; ctx.lineWidth = lw;
   if (o.terminus) { ctx.beginPath(); ctx.moveTo(x - u * 0.7, y); ctx.lineTo(x + u * 0.7, y); ctx.stroke(); }
   if (inter) {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, u * 0.55, 0, 7); ctx.fill();
@@ -78,16 +80,19 @@ function station(ctx, name, x, y, side, u, o = {}) {
 }
 
 // sections: from route(); opts: { station, dir, odd: Set of names drawn in the wrong ink }
+// opts.line: { name, color, inter, label } draws it for a line other than the Northern
 export function drawLineDiagram(ctx, w, h, sections, opts = {}) {
+  const other = opts.line || null, head = other ? other.label : `${dirWord(opts.dir)} platform ${platformNo(opts.dir)}`;
+  INTER = other ? other.inter : INTERCHANGE; LINE = other ? other.color : '#000';
   ctx.fillStyle = PANEL; ctx.fillRect(0, 0, w, h);
   const fr = Math.max(3, w * 0.022);
   ctx.strokeStyle = '#5f6467'; ctx.lineWidth = fr; ctx.strokeRect(fr / 2, fr / 2, w - fr, h - fr);
   const m = w * 0.075;
   ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.font = `400 ${h * 0.03}px ${BODY_FONT}`;
-  ctx.fillText('Northern line', m, h * 0.052);
-  fitText(ctx, `${dirWord(opts.dir)} platform ${platformNo(opts.dir)}`, w - m * 2, h * 0.047, HEAD_FONT);
-  ctx.fillText(`${dirWord(opts.dir)} platform ${platformNo(opts.dir)}`, m, h * 0.102);
+  ctx.fillText(other ? other.name : 'Northern line', m, h * 0.052);
+  fitText(ctx, head, w - m * 2, h * 0.047, HEAD_FONT);
+  ctx.fillText(head, m, h * 0.102);
   ctx.strokeStyle = '#9aa0a3'; ctx.lineWidth = Math.max(1, h * 0.003);
   ctx.beginPath(); ctx.moveTo(m, h * 0.128); ctx.lineTo(w - m, h * 0.128); ctx.stroke();
 
@@ -98,7 +103,7 @@ export function drawLineDiagram(ctx, w, h, sections, opts = {}) {
   const xL = w * 0.37, xR = w * 0.57;
   const roomL = xL - w * 0.05, roomR = w * 0.95 - xR;
   const lw = Math.max(2, u * 0.42);
-  const line = (pts) => { ctx.strokeStyle = '#000'; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); };
+  const line = (pts) => { ctx.strokeStyle = LINE; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'butt'; ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]))); ctx.stroke(); };
   const odd = opts.odd || new Set();
   let y = y0 + rh * 0.5, first = true;
   const onlyTrunk = sections.length === 1;

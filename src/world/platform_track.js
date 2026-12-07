@@ -8,6 +8,8 @@ import { drawNameBoard, SYMBOL_DEFECTS } from '../tex/symbol.js';
 import { drawPoster } from '../tex/posters.js';
 import { route, routeText, corrupt } from '../game/route.js';
 import { wrongName, isGhost } from '../game/names.js';
+import { arrivalInfo } from '../game/ride_data.js';
+import { LINE_COLORS } from '../game/line.js';
 
 // afterBig(): called once the biggest piece (the diagram) is on the sign
 // sheet, so the caller can place its own larger pieces before the small ones.
@@ -15,18 +17,20 @@ export function fitTrackside(ctx, L, side, items, afterBig = null) {
   const { b, p, sheet, rng, env } = ctx;
   const wrong = env.wrong || 0, station = env.station, dir = p.dir;
   // --- the line diagram (sometimes it has gone wrong)
-  const sections = route(station, dir);
+  // (a station on another line — where the wrong train left you — shows that line: game/ride_data.js)
+  const other = env.arrival ? arrivalInfo(env.arrival.name, dir) : null;
+  const sections = other ? [{ type: 'trunk', stations: other.ahead.slice() }] : route(station, dir);
   let fault = null;
-  if (rng.chance(Math.min(0.85, wrong * 0.22))) {
+  if (!other && rng.chance(Math.min(0.85, wrong * 0.22))) {
     const kind = rng.weighted([['ghost', 4], ['swap', 2], ['repeat', wrong >= 2 ? 1.5 : 0], ['missing', wrong >= 3 ? 1.5 : 0]]);
     fault = corrupt(sections, kind, rng) || corrupt(sections, 'swap', rng);
   }
-  const dUV = sheet.add(360, 540, (c, w, h) => drawLineDiagram(c, w, h, sections, { station, dir }));
+  const dUV = sheet.add(360, 540, (c, w, h) => drawLineDiagram(c, w, h, sections, { station, dir, line: other && { name: other.lineName, color: LINE_COLORS[other.line], inter: other.inter, label: other.label } }));
   const zd = Math.min(L * 0.42, 13);
   const dpos = curvedPanel(b, 'sheet', side, 1, zd, 1.5, 1.14, 3.39, dUV, null, 0.05, 5);
   items.push({
     ...dpos, r: 13, cone: 0.93, label: 'read line diagram', title: 'LINE DIAGRAM',
-    text: routeText(station, dir, sections), fault,
+    text: other ? other.text : routeText(station, dir, sections), fault,
     onRead: (g) => { g.state.diagramsRead = (g.state.diagramsRead || 0) + 1; },
   });
   if (afterBig) afterBig();

@@ -103,6 +103,35 @@ export class Story {
     this.log.push(correct ? 1 : 0);
   }
 
+  // The train took you somewhere (game/ride.js). The wrong line counts as a
+  // wrong turn: two stations back down the walk, and the station stranger.
+  // The right one is a station gained — but never past Hampstead: the way
+  // out is still on foot.
+  rode(wrongLine) {
+    const st = this.game.state;
+    this.depth++;
+    if (wrongLine) {
+      this.progress = Math.max(0, this.progress - 2);
+      this.penalty = Math.min(4, this.penalty + 1);
+      this.lastWrong = true;
+      st.wrongTurns++; st.wrongTrains = (st.wrongTrains || 0) + 1;
+    } else {
+      this.progress = Math.min(CFG.goal - 1, this.progress + 1);
+      this.lastWrong = false;
+    }
+    this.wrong = Math.min(5, this.base + 0.4 * this.depth + this.penalty);
+    st.progress = this.progress; st.wrong = this.wrong;
+    this.log.push(wrongLine ? 0 : 1);
+  }
+
+  // The world after a ride: a new stretch that starts on the platform the
+  // train has brought you to. arrival: { name, other } (env.arrival).
+  arriveAt(world, arrival, theme) {
+    const stretch = makeStretch(this, { arrival: true, index: this.progress, clocksBack: this.lastWrong });
+    const extra = arrival.other ? { station: arrival.name, theme, arrival } : { arrival };
+    return world.start(SEGMENTS[stretch.plan[0]], this.envFor(stretch, 0, extra), hash32(this.seed, 77 + this.stretchCount * 131));
+  }
+
   noticeRead(key) { this.seenNotices.add(key); }
 
   boardState(t) { return boardState(this, t); }

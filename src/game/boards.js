@@ -9,6 +9,7 @@
 import { CFG } from '../config.js';
 import { RNG, hash32 } from '../util/rng.js';
 import { destinations } from './route.js';
+import { arrivalInfo } from './ride_data.js';
 
 const pad2 = (n) => String(n).padStart(2, '0');
 const SHORT = { 'Battersea Power Station': 'Battersea Pwr Stn', 'via Charing Cross': 'via CX', 'via Bank': 'via Bank' };
@@ -45,8 +46,8 @@ const mins = (m) => (m <= 0 ? 'due' : `${m} min${m === 1 ? '' : 's'}`);
 
 // The next trains for a platform: [{ dest, via, label, secs }]. `sched` is
 // the train controller's timetable ({ nextAt, period }) in game seconds.
-export function nextTrains(station, dir, sched, now, seed) {
-  const pool = destinations(station, dir);
+// pool: destinations to use instead (a platform on another line)
+export function nextTrains(station, dir, sched, now, seed, pool = destinations(station, dir)) {
   const out = [];
   for (let k = 0; k < 2; k++) {
     const at = sched.nextAt + k * sched.period;
@@ -73,7 +74,8 @@ export function boardState(story, t) {
   // (only platforms have a direction of travel; stairs and escalators use p.dir for up/down)
   const dir = (node && node.def.type === 'platform' ? node.p.dir : node && node.env.pdir) || 'north';
   const sched = game.trains ? game.trains.schedule() : { nextAt: game.state.time + 150, period: 240 };
-  const trains = nextTrains(station, dir, sched, game.state.time, story.seed);
+  const arr = node && node.env.arrival ? arrivalInfo(node.env.arrival.name, dir) : null;
+  const trains = nextTrains(station, dir, sched, game.state.time, story.seed, arr ? [[arr.terminus, '']] : undefined);
   let way = left <= 0 ? 'approaching' : `${left} min${left === 1 ? '' : 's'}`;
   // when the station is very wrong the minutes flicker to nonsense for a moment
   if (wrong >= 3 && Math.floor(t * 4) % 23 === 0) way = r.pick(['-- mins', '99 mins', 'never']);

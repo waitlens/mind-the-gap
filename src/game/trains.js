@@ -91,8 +91,9 @@ export class Trains {
   update(dt) {
     const g = this.game, now = g.state.time, cur = g.world.current, ev = g.director.events;
     // (while you ride, the train is the one you are in: game/ride_car.js)
-    if (g.ride.riding) { g.state.train = 'riding'; g.player.windX = g.player.windZ = 0; return; }
-    const onPlatform = !!(cur && (cur.def.type === 'platform' || cur.def.type === 'ghost') && cur.built);
+    if (g.ride.busy) { g.state.train = 'riding'; g.player.windX = g.player.windZ = 0; return; }
+    // (nothing calls at the platform a train has just set you down on)
+    const onPlatform = !!(cur && (cur.def.type === 'platform' || cur.def.type === 'ghost') && cur.built && !cur.env.arrival);
     if (onPlatform && cur.id !== this.seenId) {       // just arrived on a platform: a train is never far off
       this.seenId = cur.id;
       if (this.phase === 'idle' && !cur.p.start) this.nextAt = Math.min(this.nextAt, now + T_APPROACH + (cur.p.ghost ? this.rng.range(6, 10) : this.rng.range(9, 20)));
