@@ -2,7 +2,6 @@
 // (ride_doors.js); this decides which trains are in service, where each one
 // would take you (ride_data.js), and notices the moment you step aboard.
 // state.ride: '' | 'doors' | 'aboard' | 'moving' | 'stop' | 'announce' | 'resume' | 'arrive'
-import { RNG, hash32 } from '../util/rng.js';
 import { CFG } from '../config.js';
 import { PF } from '../world/platform_shell.js';
 import { toLocal } from '../world/collide.js';
@@ -27,15 +26,15 @@ export class Ride {
   // true while the player is shut in the train
   get riding() { return this.phase !== '' && this.phase !== 'doors'; }
 
-  // Is the n-th platform train of this game one you can board? About two in
-  // five after the first; never where you start, at the closed station, or
-  // once the way out is all that is left.
+  // Is the n-th platform train of this game one you can board? Every one,
+  // except where you start, at the closed station, or once the way out is
+  // all that is left.
   inService(node, n) {
     const st = this.game.state;
     if (node.def.type !== 'platform' || node.p.start || node.p.ghost || node.env.arrival) return false;
     if (st.progress >= CFG.goal || this.riding) return false;
     if (this.forceService) return true;
-    return n > 1 && new RNG(hash32(st.seed >>> 0, 7700 + n * 31)).chance(0.4);
+    return true;
   }
 
   // Where this train goes (settled as it comes in, from the seed and the

@@ -191,7 +191,7 @@ and get off at the far end. The train has something to say in each car.
 
 ### The train you can board
 
-About two platform trains in five, after the first, are in service. The PA
+Every platform train is in service, except at your starting platform. The PA
 gives a destination instead of "not in service" — "The train now approaching
 platform 1 is for Edgware." — the train stops, and its doors open. They stay
 open for about twelve seconds ("The doors are open. Step aboard?"), then
