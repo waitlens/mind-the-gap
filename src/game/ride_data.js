@@ -85,7 +85,8 @@ export const OTHER_LINES = {
 };
 
 // Where the wrong train can leave you: deep-level tube platforms on other
-// lines, none with platform-edge doors. Tile colours are approximations of
+// lines, none with platform-edge doors. Tile colours are approximations (two
+// sourced, the rest guesses) of
 // each station's platform tiling (REFERENCES.md says how close).
 const T = (id, ground, band, skirt, grout, letter) => ({ id, ground, band, accent: band, skirt, grout, letter: letter || skirt });
 export const RIDE_STATIONS = [

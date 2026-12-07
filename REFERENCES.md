@@ -629,3 +629,87 @@ strips use the photographed wording exactly.
 - "Lift number 4 will be the next lift" — https://www.geograph.org.uk/photo/1720538
 - RailUK Forums, "Tube train automated announcements 2005" — https://www.railforums.co.uk/threads/tube-train-automated-announcements-2005.264607/page-4
 - Photographs: Wikimedia Commons, category "Lifts on the London Underground" and the files named above.
+
+## The train you can board, round 5
+
+Data in `src/game/ride_data.js`; clips made by `tools/record_voice.py`
+(Sonia) and `tools/record_driver.py` (the driver: Microsoft en-GB Ryan via
+edge-tts, then ffmpeg — 300–3400 Hz band-pass, compression, soft clipping).
+
+### Station order
+
+The five lines are listed end to end. The order of every list was checked on
+7 December 2026 against the station lists, navboxes and route diagrams of the
+Wikipedia line articles (URLs below): Bakerloo 25 stations, Piccadilly 37,
+Central 37, Victoria 16, Jubilee 27, all in the right order. (The Victoria
+line was confirmed from a summary of its track diagram rather than read
+station by station.) Spelling follows the rest of the game ("St." with a
+full stop, as `line.js` already has it; Wikipedia and TfL now write "St").
+
+Left out on purpose, so each diagram is a single line: the Central line's
+Ealing Broadway branch and Hainault loop, the Piccadilly's Uxbridge branch
+and Terminal 4 loop, and Turnham Green (Piccadilly trains call only early
+and late). Interchange marks are the lines and National Rail at each
+station as on the current Tube map, from memory; they were not re-checked.
+
+### The stations chosen
+
+Nine deep-level tube platforms, none with platform-edge doors (those are at
+the 1999 Jubilee Line Extension stations only): Lambeth North, Regent's
+Park (Bakerloo); Russell Square, Covent Garden (Piccadilly); Holborn,
+Chancery Lane, Lancaster Gate (Central); Pimlico (Victoria); Swiss Cottage
+(Jubilee).
+
+Tile colours — what is sourced and what is not:
+
+- **Covent Garden**: "two shades of yellow and white" in geometric shapes,
+  replaced like for like in 2010 (Wikipedia). The game: cream with an ochre
+  band.
+- **Pimlico**: white tiles with yellow spots, Peter Sedgley's op-art design
+  (Wikipedia). The game: pale grey-white with a yellow band; the spot motif
+  itself is not drawn.
+- **Lambeth North, Regent's Park, Russell Square** (Leslie Green stations,
+  each with its own tile pattern and colours), **Chancery Lane, Lancaster
+  Gate, Swiss Cottage**: no colour was found in the articles read. The
+  game's colours for these are plausible guesses, not measurements, and
+  should be corrected against photographs.
+- **Holborn**: the real Central line platforms are lined with 1980s enamel
+  panels carrying British Museum murals, not tiles. The game tiles it like
+  the others; this is a departure.
+
+Platform numbers ("Northbound platform 1") follow the game's own
+convention and were not checked against each station. The arrival
+platform has the Northern line walk's furniture and layout; only the
+names, colours and diagrams change.
+
+### The announcements
+
+The driver's five lines are the wording given in the brief (the standard
+forms London Underground drivers use when a train is held between
+stations: "we're being held at a red signal", "due to a signal failure",
+"a person taken ill on a train"); no recording or transcript was consulted.
+The sixth ("the station ahead isn't ready for us yet") is invented.
+"The train now approaching platform N is for …", "Please mind the gap
+between the train and the platform", "Stand clear of the doors, please" and
+"This train terminates here. All change, please." are standard network
+wording, written from memory.
+
+### How the game departs from it
+
+- A real 1995 Stock train cannot run onto the Bakerloo, Central, Piccadilly,
+  Victoria or Jubilee lines from Camden Town. That is the point.
+- The train at the platform is the game's short running train; the car you
+  ride in is the full-length 1995 Stock car of the standing train. On
+  arrival only that one car is at the platform.
+- The doors on arrival open at once, without sliding.
+
+### URLs (round 5)
+
+- https://en.wikipedia.org/wiki/Bakerloo_line
+- https://en.wikipedia.org/wiki/Piccadilly_line
+- https://en.wikipedia.org/wiki/Central_line_(London_Underground)
+- https://en.wikipedia.org/wiki/Victoria_line
+- https://en.wikipedia.org/wiki/Jubilee_line
+- https://en.wikipedia.org/wiki/Covent_Garden_tube_station
+- https://en.wikipedia.org/wiki/Pimlico_tube_station
+- https://en.wikipedia.org/wiki/Holborn_tube_station

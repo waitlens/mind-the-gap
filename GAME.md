@@ -180,6 +180,7 @@ Trains still come through after the last train. The indicator counts one
 down, a warm wind pushes out of the tunnel, and a Northern line train comes
 out of the dark, stops, keeps its doors shut, tells you where you are and what
 the next station is, and leaves. It is not in service. You cannot board it.
+(Most of them. See "The train you can board" below.)
 
 Now and then there is one you *can* board: three cars of 1995 Stock standing
 at a platform, lights on, nobody aboard, held "to regulate the service". The
@@ -187,6 +188,62 @@ doors of the two end cars are open, the middle car's are not, and the
 platform alongside it is boarded off — "Platform closed. Please pass along
 inside the train." So you get on, walk through the doors between the cars,
 and get off at the far end. The train has something to say in each car.
+
+### The train you can board
+
+About two platform trains in five, after the first, are in service. The PA
+gives a destination instead of "not in service" — "The train now approaching
+platform 1 is for Edgware." — the train stops, and its doors open. They stay
+open for about twelve seconds ("The doors are open. Step aboard?"), then
+"Stand clear of the doors, please", the chime, and they shut.
+
+**It is a choice.** Walk through an open doorway and you are aboard (the
+stick is enough on a phone; there is no button). Stay on the platform and
+the train leaves without you, and nothing else changes. It never calls at
+the platform you start on or at South Kentish Town.
+
+Aboard, the doors shut behind you and it really leaves: a 1995 Stock car,
+the tunnel going by outside the windows. Eight to twelve seconds in, it
+brakes hard and stops in the tunnel. The lights all but fail. It ticks.
+After a while the driver comes on the car's PA — a man's voice, the only one
+in the game:
+
+- "Ladies and gentlemen, we're currently being held here due to an obstruction on the line. We should be moving shortly. I apologise for the delay."
+- "…we're being held at a red signal. We should be on the move again shortly. Thank you for your patience."
+- "…we're being held here due to a signal failure. I'll keep you informed as soon as I have more information."
+- "…we're being held here because of a train in front of us. We should be moving shortly."
+- "…we're being held here because of a person taken ill on a train in front. We'll be on the move as soon as possible. I apologise for the delay to your journey."
+- and, only once the station has gone very wrong: "…we're being held here because the station ahead isn't ready for us yet. It won't be long now. Thank you for your patience."
+
+Then the lights snap back, the motors take up, and it runs into a station.
+"This is … This train terminates here. All change, please."
+
+- **About three times in four it is the wrong line.** A real deep-level
+  station on another line: Lambeth North or Regent's Park (Bakerloo),
+  Russell Square or Covent Garden (Piccadilly), Holborn, Chancery Lane or
+  Lancaster Gate (Central), Pimlico (Victoria), Swiss Cottage (Jubilee).
+  Roundels, the frieze, the name in the tiles, the tile colours, the
+  track-wall diagram, the strip map and the indicator are all that line's
+  and that station's; the diagram inside the car still says Northern.
+  **This counts as a wrong turn**: beyond the platform you are back on the
+  walk two stations down the line, the station is stranger, the clocks run
+  backwards — and it is on the end card ("Trains taken").
+- **Otherwise it is where it said**: the next station up the walk, a station
+  gained without a junction. Never past Hampstead: a train boarded there
+  always goes wrong, and the way out is still on foot.
+
+You cannot tell which it will be: every ride is held in the tunnel. Outcome,
+destination and the driver's words come from the run's seed and the number
+of rides taken.
+
+For trying it on a phone, add to the address:
+
+| Parameter | |
+|---|---|
+| `?train=board` | the next platform train is in service (walk to any platform after the first) |
+| `&ride=wrong` / `&ride=right` | where it takes you |
+| `&to=pimlico`, `&to=russell-square`, `&to=central` … | a station, or a line (`bakerloo`, `piccadilly`, `central`, `victoria`, `jubilee`) |
+| `&hold=obstruction` \| `red` \| `signal` \| `front` \| `ill` \| `ready` | what the driver says |
 
 ## What is in it
 
@@ -289,7 +346,7 @@ and get off at the far end. The train has something to say in each car.
 - `window.__game.state` — live plain-data state: `started`, `paused`, `won`,
   `frame`, `time`, `fps`, `drawCalls`, `triangles`, `nodes`, `built`,
   `x`/`y`/`z`/`yaw`, `progress`, `goal`, `wrong`, `junctions`, `wrongTurns`,
-  `cluesRead`, `station`, `segment`, `train`, `caption`, `prompt`, `reading`,
+  `cluesRead`, `station`, `segment`, `train`, `ride` (`''`, `doors`, `aboard`, `moving`, `stop`, `announce`, `resume`, `arrive`), `rides`, `rideTo`, `rideHold`, `rideOutcome`, `wrongTrains`, `caption`, `prompt`, `reading`,
   `seed`…
 - `window.__game.debug` — helpers used by the tests: `input(mx, mz, run)`,
   `look(dyaw, dpitch)`, `advance(n, branch)`, `seek(type)`, `at(x, z)`,
@@ -306,12 +363,20 @@ and get off at the far end. The train has something to say in each car.
   car — `'shelter'`, `'ghost'`, `'spiral'` — with `{ landing: 0…19 }` — `'hall'`
   with `{ z }`, or `'lift'` with `{ state: 'open' | 'board' | 'half' | 'ride' | 'arrive', dir: 1 | -1,
   odd: 'select' | 'expected' | 'know' | 'always' }` — `odd` makes it add that sentence on the next ride),
+  `'ride'` with `{ state: 'doors' | 'aboard' | 'moving' | 'stop' | 'announce' | 'resume' | 'arrive', outcome: 'wrong' | 'right', to, hold }`
+  (a platform with a train in service at it; states past `'doors'` board it and jump on),
+  `board()` (step aboard the open train), `ride(phase)` (report the ride, or jump to a phase of it),
   `lift(cmd)` (report the nearest lift, or put it in one of those states), `gates(state)` (the gate line: report it, or set it to
   `'wait'`, `'no'` or `'go'`), `measure(seeds)` (play perfect runs and report
   how long a run and a stretch are, in metres and segments), `local()` (where you are in the current segment's
   own coordinates), `leaks()` (every view in which the void shows through,
   and what lies under the leaking pixel), `showVoid()` (paint the void
   magenta in the live picture).
+
+`tests/ride.mjs` (`node tests/ride.mjs`, `--mobile`, `--shots=dir`) boards a
+train, rides through the stop and the driver's announcement, arrives on
+another line and checks that it counted as a wrong turn; then checks that
+not boarding changes nothing, and that an expected ride gains one station.
 
 `tests/smoke.mjs` serves `dist/`, opens it in headless Chrome, starts the game
 and fails on any console error. `--shot=file.png` saves a screenshot,
